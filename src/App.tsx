@@ -425,7 +425,8 @@ function App() {
 
       if (!forceRefresh && cached && cachedTime) {
         const age = Date.now() - parseInt(cachedTime)
-        if (age < 12 * 60 * 60 * 1000) {
+        // 15 min: un proyecto nuevo o recién ligado aparece pronto (antes 12 h).
+        if (age < 15 * 60 * 1000) {
           allProjects = JSON.parse(cached)
           useCache = true
         }
@@ -440,6 +441,8 @@ function App() {
       }
 
       const filtered = allProjects.filter((p: any) => String(p.cliente_id) === String(clienteId))
+      // La copia guardada no trae proyectos de este cliente: puede ser vieja; se pide al servidor una vez.
+      if (useCache && !filtered.length) return loadProyectos(orgId, clienteId, true)
       const mapped = filtered.map((r: any) => ({
         ID: String(r.id),
         zoho_id: r.zoho_id == null ? null : String(r.zoho_id),

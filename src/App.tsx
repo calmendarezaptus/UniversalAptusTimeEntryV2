@@ -1,4 +1,5 @@
 import { listTemplates, createTemplate, type TimeTemplate, type TemplateValues } from '@/lib/templates'
+import { claveCliente, etiquetaCliente, ordenClientes } from '@/lib/clientes'
 import { ClockTimePicker } from '@/components/ClockTimePicker'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { buildTiempos, saveTiempo, getTiempo, lockReason, backupWarning, TIME_ENTRY_API, CALENDAR_URL, DESCRIPCION_MAX, type Tiempo, type TiempoPayload } from '@/lib/time-entry'
@@ -561,8 +562,9 @@ function App() {
   const loadClientes = async (orgId: string, forceRefresh = false) => {
     if (!orgId) return;
 
-    const cacheKey = `clientes_cache_v2_${orgId}`
-    const cacheTimeKey = `clientes_cache_timestamp_v2_${orgId}`
+    // v3: el cliente se muestra "clave – nombre" (src/lib/clientes.ts).
+    const cacheKey = `clientes_cache_v3_${orgId}`
+    const cacheTimeKey = `clientes_cache_timestamp_v3_${orgId}`
 
     if (!forceRefresh) {
       const cached = localStorage.getItem(cacheKey)
@@ -590,8 +592,9 @@ function App() {
       const mapped = data.map((r: any) => ({
         ID: String(r.id),
         zoho_id: r.zoho_id == null ? null : String(r.zoho_id),
-        display: r.nombre
-      }))
+        clave: claveCliente(r),
+        display: etiquetaCliente(r)
+      })).sort(ordenClientes)
 
       setClientes(mapped)
       localStorage.setItem(cacheKey, JSON.stringify(mapped))
